@@ -16,16 +16,58 @@ public class Main {
         //String cadena = scanner.nextLine();
 
         //String cadena = "a+b*c/d^e";
-        String cadena = "(1-2)^4*(4*(5/(5-3)^2))"; //[1, 2, +, 4, ^, 4, 5, 5, 3, -, 2, ^, /, *, *]
+        String cadena = "((1+2)^3*(2+3))+(4*(3^2))"; 
 
         LinkedList<Character> lista = new LinkedList<>();
         Queue<Character> result = polacReverse(cadena, new LinkedList(), new Stack(), cadena.length(), 0);
+        System.out.println(evaluacionPolaca(15, 0,result, new Stack<Integer>()));
         while (!result.isEmpty()) {
             lista.add(result.poll());
         }
         System.out.println(lista.toString());
         
     }
+
+    public static int evaluacionPolaca(int lenght, int chNow, Queue<Character> tail, Stack<Integer> numericStack ){
+        if (chNow == lenght) {
+            return numericStack.pop();
+        }
+
+        char now = tail.poll();
+
+        if (setImportance(now) > 0) {
+            int result = 0;
+            System.out.println(numericStack);
+            int op2 = numericStack.pop();
+            int op1 = numericStack.pop();
+            result = operate(op1,op2, now);
+            numericStack.push(result);
+        } else {
+            numericStack.add(Character.getNumericValue(now));
+        }
+        return evaluacionPolaca(lenght, chNow+1,  tail, numericStack);
+    }
+
+    
+
+    private static int operate(int op1, int op2, char now) {
+        if (now == '-') {
+            return op1 - op2;
+        } else if (now == '+') {
+            return op1 + op2;
+        } else if (now == '*'){
+            return op1 * op2;
+        } else if (now == '/') {
+            return op1 / op2;
+        } else if (now == '^') {
+            return (int) Math.pow(op1, op2);
+        } else{
+            System.out.println("kgaste, no existe operando");
+            return 0;
+        } 
+        
+    }
+       
 
     public static Queue<Character> polacReverse(String chain, Queue<Character> tail, Stack<Character> stack, int size, int now){
         if (size == now) {
